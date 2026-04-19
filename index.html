@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>...</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<style>
+body{
+    margin:0;
+    background:black;
+    color:white;
+    font-family:'Inter', sans-serif;
+    overflow-x:hidden;
+}
+
+/* SECCIONES */
+.section{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:30px;
+    text-align:center;
+    padding:40px;
+}
+
+/* CORAZÓN */
+#heart{
+    width:200px;
+    filter:drop-shadow(0 0 20px #ff2e63);
+}
+
+/* FRASES */
+.fade{
+    opacity:0;
+}
+
+/* ELECCIÓN */
+#choice{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:#111;
+    padding:20px;
+    border:1px solid rgba(255,255,255,0.3);
+    display:none;
+    text-align:center;
+}
+
+.btn{
+    margin:10px;
+    padding:6px 15px;
+    border:1px solid white;
+    cursor:pointer;
+}
+
+/* PALABRAS VIRUS */
+.word{
+    position:absolute;
+    color:rgba(255,0,80,0.25);
+    font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- INICIO -->
+<div class="section">
+    <img id="heart" src="heart.png">
+</div>
+
+<!-- SCROLL -->
+<div class="section fade">no es suave…</div>
+<div class="section fade">no es tranquilo…</div>
+<div class="section fade">es demasiado…</div>
+<div class="section fade">no hay punto medio</div>
+<div class="section fade">estoy completamente en ti</div>
+<div class="section fade">y no quiero que pare</div>
+
+<!-- RUPTURA -->
+<div class="section" id="break">...</div>
+
+<!-- ELECCIÓN -->
+<div id="choice">
+    <div>⍓⌇⎍⌇⏁⟟⋏</div>
+    <div>
+        <span class="btn" onclick="startChaos()">sí</span>
+        <span class="btn" onclick="startChaos()">sí</span>
+    </div>
+</div>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ANIMACIÓN SCROLL */
+gsap.utils.toArray(".fade").forEach((el)=>{
+    gsap.to(el,{
+        opacity:1,
+        duration:2,
+        scrollTrigger:{
+            trigger:el,
+            start:"top center",
+            end:"bottom center",
+            scrub:true
+        }
+    });
+});
+
+/* LATIDO */
+gsap.to("#heart",{
+    scale:1.1,
+    repeat:-1,
+    yoyo:true,
+    duration:1
+});
+
+/* RUPTURA */
+ScrollTrigger.create({
+    trigger:"#break",
+    start:"top center",
+    onEnter:()=>{
+        gsap.to("#heart",{
+            scale:2,
+            x:10,
+            y:-10,
+            repeat:20,
+            yoyo:true,
+            duration:0.05
+        });
+
+        gsap.to("#heart",{
+            opacity:0,
+            delay:1
+        });
+
+        setTimeout(()=>{
+            document.getElementById("choice").style.display="block";
+        },2000);
+    }
+});
+
+/* CAOS */
+const words=["te amo","ámame","duele","quédate"];
+
+function startChaos(){
+    document.getElementById("choice").style.display="none";
+
+    setInterval(()=>{
+        spawnWord();
+    },60);
+}
+
+function spawnWord(){
+    let w=document.createElement("div");
+    w.className="word";
+    w.innerText=words[Math.floor(Math.random()*words.length)];
+
+    w.style.left=Math.random()*100+"%";
+    w.style.top=Math.random()*100+"%";
+
+    document.body.appendChild(w);
+
+    gsap.fromTo(w,{opacity:0},{opacity:1,duration:1});
+    gsap.to(w,{
+        opacity:0,
+        duration:4,
+        delay:1,
+        onComplete:()=>w.remove()
+    });
+}
+</script>
+
+</body>
+</html>
